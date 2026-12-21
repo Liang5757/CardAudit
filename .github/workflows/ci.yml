@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet build tests -c Release
+      - run: dotnet run --project tests -c Release --no-build
+      - run: dotnet run --project src -c Release --no-build -- plan 2026-03-31 examples/history.csv --json
+      - run: dotnet run --project src -c Release --no-build -- audit examples/orders.csv --json
+      - run: dotnet run --project src -c Release --no-build -- audit examples/demo.tsv --json
