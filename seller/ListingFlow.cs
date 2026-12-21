@@ -39,7 +39,7 @@ internal static partial class Sales
     static void Open()
     {
         Button("出售").Click();
-        Wait(() => Find("物品挂单出售") != null && Find("售价中位数") != null && Find("当前市场低价：") != null && snapshot.Count(e => e.Kind == T.Edit && e.TextValue.Length > 0) == 2);
+        Wait(() => Find("物品挂单出售") != null && (rule.Market || Find("售价中位数") != null) && Find("当前市场低价：") != null && snapshot.Count(e => e.Kind == T.Edit && e.TextValue.Length > 0) == 2);
     }
 
     static void SetPrice(int cents)
@@ -100,11 +100,18 @@ internal static partial class Sales
     static void Sell(string id, string name)
     {
         Require(Find("物品挂单出售") != null && Find(name) != null && snapshot.Any(e => e.Name.EndsWith("集换式卡牌")), "title");
-        int low = ReadLowestAsk(), hi = EstimateMonthlyPeak(), pay = Math.Max(low, hi);
-        Require(hi == EstimateMonthlyPeak(), "月线读数未稳定");
+        DateTime today = DateTime.Today;
+        int low = ReadLowestAsk(), hi = 0;
+        if (!rule.Market)
+        {
+            hi = EstimatePeak(today);
+            Require(hi == EstimatePeak(today), "图表读数未稳定");
+        }
+        int pay = rule.Target(low, hi);
         CheckSelection(name);
-        Require(low > 0 && hi > 0 && ReadLowestAsk() == low, "当前最低挂价已变化");
-        Console.WriteLine("{0}  最低挂价 {1} 分，月峰估算 {2} 分，买家参考价 {3} 分", name, low, hi, pay);
+        Require(ReadLowestAsk() == low, "当前最低挂价已变化");
+        Console.WriteLine("{0}  最低挂价 {1} 分，买家目标价 {2} 分", name, low, pay);
+        if (!rule.Market) Console.WriteLine("图表高点估算 {0} 分", hi);
         if (!live)
         {
             Console.WriteLine("预览完成，未改价或提交。请手动关闭出售窗口。");
@@ -130,7 +137,8 @@ internal static partial class Sales
         }
 
         int shown = Cents(PriceField(0).TextValue);
-        Require(shown >= pay && shown <= pay + 3, "tick error");
+        Require(shown >= pay && shown - pay <= rule.Tolerance, "Steam 价格档位无法匹配所选目标价，未提交");
+        Require(!rule.Peak || today == DateTime.Today, "日期已改变，请重新定价");
         Submit(id, name, low, hi, shown, net);
     }
 

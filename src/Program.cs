@@ -14,7 +14,7 @@ namespace CardAudit
         const string Help = """
             CardAudit · 离线定价与挂单复核
               CardAudit [audit] <orders.csv|events.tsv> [--json]
-              CardAudit plan <yyyy-MM-dd> <history.csv> [--json]
+              CardAudit plan <yyyy-MM-dd> <history.csv> [--price auto|market|peak] [--days N] [--json]
             金额以人民币计算。退出码 0 正常，1 输入错误，2 有待核查项。
             """;
 
@@ -27,7 +27,7 @@ namespace CardAudit
             }
             bool json = args.LastOrDefault() == "--json";
             if (json) args = args[..^1];
-            bool plan = args is ["plan", _, _];
+            bool plan = args is ["plan", _, _, ..];
             if (!plan && args is not ([_] or ["audit", _]))
             {
                 error.WriteLine(Help);
@@ -35,14 +35,21 @@ namespace CardAudit
             }
             try
             {
-                string extension = Path.GetExtension(args[^1]).ToLowerInvariant();
+                PriceRule? strategy = null;
+                if (plan)
+                {
+                    try { strategy = PriceRule.Parse(args[3..]); }
+                    catch (ArgumentException ex) { throw new InvalidDataException(ex.Message); }
+                }
+                string path = plan ? args[2] : args[^1];
+                string extension = Path.GetExtension(path).ToLowerInvariant();
                 if (extension != ".csv" && (plan || extension != ".tsv"))
                     throw new InvalidDataException("请检查输入文件扩展名");
-                using var input = new StreamReader(args[^1], new UTF8Encoding(false, true), false);
+                using var input = new StreamReader(path, new UTF8Encoding(false, true), false);
                 if (input.Peek() == 0xfeff) input.Read();
                 if (plan)
                 {
-                    var result = Pricing.Read(input, Pricing.Date(args[1]));
+                    var result = Pricing.Read(input, Pricing.Date(args[1]), strategy);
                     if (json) output.WriteLine(JsonSerializer.Serialize(result));
                     else result.Write(output);
                     return result.ExitCode;

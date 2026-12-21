@@ -2,9 +2,10 @@ namespace CardAudit;
 
 public enum State { Sent, Phone, Listed }
 
-public sealed record Order(string Asset, string Card, int Ask, int Peak, int Pay, int Net, State Status)
+public sealed record Order(string Asset, string Card, int Ask, int Peak, int Pay, int Net, State Status, string Strategy = "auto")
 {
-    public int Target => Pricing.Target(Ask, Peak);
+    public PriceRule Rule => PriceRule.FromTag(Strategy);
+    public int Target => Rule.Target(Ask, Peak);
     public int Adjustment => Pay - Target;
     public int Fee => Pay - Net;
 }
@@ -39,12 +40,14 @@ public sealed class Ledger
             throw new InvalidDataException("缺少库存编号或卡名");
         if (!Enum.IsDefined(row.Status))
             throw new InvalidDataException("未知状态");
-        if (row.Ask <= 0 || row.Peak <= 0 || row.Pay <= 0 || row.Net <= 0 || row.Net > row.Pay)
+        if (row.Ask <= 0 || row.Pay <= 0 || row.Net <= 0 || row.Net > row.Pay)
             throw new InvalidDataException("金额必须为正，且实收不能超过买方支付");
+        if (row.Rule.Market ? row.Peak != 0 : row.Peak <= 0)
+            throw new InvalidDataException("定价方式和历史高点不匹配");
         if (entries.TryGetValue(row.Asset, out var previous))
         {
             if ((previous with { Status = row.Status }) != row)
-                throw new InvalidDataException("同一库存编号出现不同的卡名或金额");
+                throw new InvalidDataException("同一库存编号出现不同的卡名、金额或定价方式");
             if (row.Status < previous.Status)
                 throw new InvalidDataException("同一库存编号的状态倒退，请核实是否跨批次");
         }
@@ -61,8 +64,8 @@ public sealed class Ledger
         return new(Count, Count - known.Length, known.Count(o => o.Status == State.Phone),
             known.Count(o => o.Status == State.Listed), known.Sum(o => (long)o.Pay),
             known.Sum(o => (long)o.Net), known.Sum(o => (long)o.Fee),
-            Orders.Count(o => o.Adjustment is >= 1 and <= 3),
-            Orders.Count(o => o.Adjustment is < 0 or > 3), findings);
+            Orders.Count(o => o.Adjustment > 0 && o.Adjustment <= o.Rule.Tolerance),
+            Orders.Count(o => o.Adjustment < 0 || o.Adjustment > o.Rule.Tolerance), findings);
     }
 
     public int Report(TextWriter output)

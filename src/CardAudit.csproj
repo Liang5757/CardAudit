@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Version>1.0.0</Version>
+    <Version>1.2.0</Version>
     <Authors>CardAudit contributors</Authors>
     <Description>Offline pricing and listing audit for trading cards</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -13,4 +13,7 @@
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../shared/PriceRule.cs" Link="PriceRule.cs" />
+  </ItemGroup>
 </Project>

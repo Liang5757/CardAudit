@@ -14,7 +14,7 @@ dotnet run --project src -c Release --no-build -- audit examples/orders.csv --js
 测试入口是可执行程序，失败会返回非零状态。每次改动请增加至少一个能区分新旧行为的用例，并检查示例和文档是否需要同步。
 
 - `src/Import.cs` 负责表格解析与整数金额校验。
-- `src/Pricing.cs` 实现窗口聚合与共享定价规则。
+- `shared/PriceRule.cs` 由两个程序共同编译，保持兼容 .NET Framework 4.x 的 C# 语法。`src/Pricing.cs` 实现离线窗口聚合。
 - `src/Orders.cs` 合并事件并生成报告。
 - `src/Program.cs` 处理参数、编码、JSON 和退出码。
 

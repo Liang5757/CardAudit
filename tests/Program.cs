@@ -79,6 +79,25 @@ RejectPlan("2024-03-01,A,1,2\n2024-03-02,A,2,3");
 RejectPlan("2024-02-29,,1,2");
 RejectPlan("");
 
+const string market = "03\tphone\tB\t45\t-\t45\t34\tmarket\n";
+const string peak = "04\tlisted\tC\t65\t32\t32\t23\tpeak:7\n";
+var combined = Read(listed + market + peak);
+Assert(combined.Audit() is { Count: 3, OutOfRange: 0, PayFen: 132 }, "新旧策略混合日志");
+Assert(combined.Orders.Last().Target == 32, "历史高点可以低于最低挂价");
+Assert(Read(peak.Replace("32\t23", "33\t23")).Audit().ExitCode == 2, "严格高点");
+Assert(Read(market.Replace("45\t34", "46\t34")).Audit().ExitCode == 2, "严格市价");
+Reject(market.Replace("-", "45"));
+Reject(peak.Replace("peak:7", "peak:0"));
+Reject(peak.Replace("peak:7", "unknown"));
+Reject(peak + peak.Replace("peak:7", "peak:3"));
+const string samples = "2024-03-20,A,2,6\n2024-03-23,A,2,1.2\n2024-03-29,A,2,1";
+Plan PlanFor(params string[] options) => Pricing.Read(new StringReader(history + samples),
+    new DateOnly(2024, 3, 29), PriceRule.Parse(options));
+Assert(PlanFor("--days", "7").Quotes.Single() is { TargetFen: 120, Days: 2 }, "含第七天");
+Assert(PlanFor("--price", "peak", "--days", "1").Quotes.Single().TargetFen == 100, "仅今天");
+Assert(PlanFor("--price", "market").Quotes.Single() is { TargetFen: 200, PeakFen: null }, "仅当前价");
+Assert(PlanFor().Quotes.Single().TargetFen == 600, "旧策略不变");
+
 var temp = Directory.CreateTempSubdirectory("cardaudit-");
 string file = Path.Combine(temp.FullName, "private-example.csv");
 try

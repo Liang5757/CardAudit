@@ -7,6 +7,7 @@ $references = 'WindowsBase','UIAutomationClient','UIAutomationTypes' | ForEach-O
 $sources = 'Program','ChromeWindow','ChartReader','ListingFlow','OrderLog','SelfTest' | ForEach-Object {
     Join-Path $PSScriptRoot "$_.cs"
 }
+$sources += Join-Path $PSScriptRoot '..\shared\PriceRule.cs'
 $bin = Join-Path $PSScriptRoot 'bin'
 New-Item -ItemType Directory -Path $bin -Force | Out-Null
 $exe = Join-Path $bin 'SteamCardAutoSeller.exe'

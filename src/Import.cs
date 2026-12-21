@@ -60,9 +60,11 @@ public static class Import
             {
                 line = parser.LineNumber;
                 var row = parser.ReadFields();
-                if (row == null || row.Length != count)
+                bool tagged = headers == null && row?.Length == 8;
+                if (row == null || (!tagged && row.Length != count))
                     throw new InvalidDataException("列数不正确");
-                accept(positions.Select(i => row[i]).ToArray());
+                var mapped = positions.Select(i => row[i]).ToArray();
+                accept(tagged ? [.. mapped, row[7]] : mapped);
                 any = true;
             }
         }
@@ -80,8 +82,18 @@ public static class Import
     public static Ledger Read(TextReader input, bool csv)
     {
         var ledger = new Ledger();
-        Rows(input, csv ? Headers : null, row => ledger.Add(new Order(row[0], row[1],
-            Fen(row[2], csv), Fen(row[3], csv), Fen(row[4], csv), Fen(row[5], csv), Status(row[6]))));
+        Rows(input, csv ? Headers : null, row =>
+        {
+            var strategy = row.Length == 8 ? row[7] : "auto";
+            try
+            {
+                var rule = PriceRule.FromTag(strategy);
+                int peak = rule.Market && row[3] == "-" ? 0 : Fen(row[3], csv);
+                ledger.Add(new Order(row[0], row[1], Fen(row[2], csv), peak,
+                    Fen(row[4], csv), Fen(row[5], csv), Status(row[6]), rule.Tag));
+            }
+            catch (ArgumentException ex) { throw new InvalidDataException("定价标记无效", ex); }
+        });
         return ledger;
     }
 }

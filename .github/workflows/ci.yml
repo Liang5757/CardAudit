@@ -28,6 +28,8 @@ jobs:
       - run: dotnet run --project src -c Release --no-build -- plan 2026-03-31 examples/history.csv --json
       - run: dotnet run --project src -c Release --no-build -- audit examples/orders.csv --json
       - run: dotnet run --project src -c Release --no-build -- audit examples/demo.tsv --json
+      - run: dotnet run --project src -c Release --no-build -- plan 2026-03-31 examples/history.csv --price market --json
+      - run: dotnet run --project src -c Release --no-build -- plan 2026-03-31 examples/history.csv --price peak --days 7 --json
       - name: Build and test SteamCardAutoSeller without browser access
         if: runner.os == 'Windows'
         shell: pwsh
