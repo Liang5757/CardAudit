@@ -2,14 +2,31 @@
 
 [English](README.en.md) · [下载 Windows x64 版](https://github.com/Liang5757/CardAudit/releases/latest) · [数据格式](docs/formats.md) · [参与开发](CONTRIBUTING.md) · [MIT](LICENSE)
 
-在本地给 Steam 集换式卡牌估价，核对一批挂单的价格、状态和预计实收。只需要 UTF-8 表格，运行时无需 Steam 登录、浏览器、CUA 或网络。
+仓库包含两个独立的命令行程序。要自动挂单，请使用 **[CardSeller.exe](seller/README.md)**。要离线估价和对账，请使用 **CardAudit.exe**。
+
+## Windows 批量出售
+
+**账号风险**　[Steam 订户协议第 4 节](https://store.steampowered.com/subscriber_agreement/#4)禁止脚本自动交互，账号可能被限制或终止。实际提交后可能立即成交。请先阅读[使用说明与限制](seller/README.md)。
+
+CardSeller 通过 Windows UI Automation 操作已登录的简体中文 Chrome 库存页，要求人民币钱包及兼容的月线布局。它会选择卡牌、估算月线高点、填写价格、核对并提交挂单。需要手机确认时由用户处理。无需 CUA。
+
+```powershell
+.\CardSeller.exe --self-test
+.\CardSeller.exe --preview
+# 关闭预览弹窗后，以下命令会要求在终端确认，最多提交一张
+.\CardSeller.exe --sell 1
+```
+
+## 跨平台离线估价与对账
+
+CardAudit 只需要 UTF-8 表格，运行时无需 Steam 登录、浏览器、CUA 或网络。
 
 | 你手头有什么 | 命令 | 可以得到什么 |
 | --- | --- | --- |
 | 历史价格中位数和当前最低挂价 | `plan` | 每种卡的近 30 天高点、覆盖天数、参考价 |
 | 挂单明细或事件日志 | `audit` | 按库存编号合并的状态、金额、差价和待复核项 |
 
-## 两分钟跑通
+### 两分钟跑通
 
 Windows x64 用户可从 [Releases](https://github.com/Liang5757/CardAudit/releases/latest) 下载并解压 ZIP。进入解压目录，在 PowerShell 中运行以下命令。内含 .NET 运行时，程序没有代码签名。
 
@@ -28,7 +45,7 @@ dotnet run --project src -- audit examples/demo.tsv --json
 dotnet run --project tests -c Release
 ```
 
-## 怎么读结果
+### 怎么读结果
 
 示例中的 Amber 在 3 月 1 日有一个 1.20 元的高点。截止日为 3 月 31 日时，30 天窗口从 3 月 2 日开始。窗口内最高中位价为 0.40 元，当前最低挂价为 0.30 元，取较高值 **0.40 元**。只有两天有样本，请结合覆盖天数判断参考价值。
 
@@ -49,4 +66,4 @@ dotnet run --project tests -c Release
 
 ## 项目范围
 
-项目从一次卡牌挂单复盘中提取了定价和事件合并规则。行情由使用者准备，程序仅在本地读取文件，不采集网页、不代替用户挂单或确认。与 Valve 无隶属关系。使用平台服务时请参阅 [Steam 订户协议](https://store.steampowered.com/subscriber_agreement/#4)。
+CardAudit 读取使用者提供的表格，CardSeller 读取并操作 Chrome 页面。两个程序均不处理手机验证。项目与 Valve 无隶属关系。

@@ -28,3 +28,7 @@ jobs:
       - run: dotnet run --project src -c Release --no-build -- plan 2026-03-31 examples/history.csv --json
       - run: dotnet run --project src -c Release --no-build -- audit examples/orders.csv --json
       - run: dotnet run --project src -c Release --no-build -- audit examples/demo.tsv --json
+      - name: Build and test CardSeller without browser access
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./seller/build.ps1

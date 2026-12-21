@@ -2,6 +2,8 @@
 
 需要 .NET 8 SDK。核心项目和检查程序仅使用框架内置库。欢迎为新格式、定价边界或复核规则提交小型 PR。
 
+Windows 出售工具单独使用 .NET Framework 构建。在 PowerShell 中执行 `.\seller\build.ps1` 可编译并以临时文件进行模拟自检。请勿在 CI 中调用预览或真实出售模式。
+
 ```sh
 dotnet build tests -c Release
 dotnet run --project tests -c Release --no-build
