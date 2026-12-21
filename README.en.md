@@ -1,10 +1,10 @@
-# CardAudit
+# SteamCardAutoSeller
 
-[中文](README.md) · [Windows x64 release](https://github.com/Liang5757/CardAudit/releases/latest) · [MIT](LICENSE)
+[中文](README.md) · [Windows x64 release](https://github.com/Liang5757/SteamCardAutoSeller/releases/latest) · [MIT](LICENSE)
 
-This repository contains two separate tools.
+Automatic listing and offline pricing for Steam trading cards. The legacy command `CardSeller.exe` still works and uses the same local listing log.
 
-- **CardSeller.exe** is an experimental Windows x64 listing tool. It operates a signed-in Chrome inventory through Windows UI Automation, requires Simplified Chinese, a CNY wallet and a compatible chart layout. [Steam's Subscriber Agreement, section 4](https://store.steampowered.com/subscriber_agreement/#4) prohibits automated interaction. Your account could be restricted or terminated. Only `--self-test` runs the checks without browser access. Preview interacts with the page. Live mode can sell items immediately after batch confirmation. Mobile approvals remain manual. Read the [seller guide](seller/README.md) before use.
+- **SteamCardAutoSeller.exe** is an experimental Windows x64 listing tool. It operates a signed-in Chrome inventory through Windows UI Automation, requires Simplified Chinese, a CNY wallet and a compatible chart layout. [Steam's Subscriber Agreement, section 4](https://store.steampowered.com/subscriber_agreement/#4) prohibits automated interaction. Your account could be restricted or terminated. Only `--self-test` runs the checks without browser access. Preview interacts with the page. Live mode can sell items immediately after batch confirmation. Mobile approvals remain manual. Read the [seller guide](seller/README.md) before use.
 - **CardAudit.exe** is the offline .NET 8 pricing and listing reconciliation tool. It reads UTF-8 data without contacting Steam. Use `--json` for English field names and integer amounts in CNY fen.
 
 ## Quick start

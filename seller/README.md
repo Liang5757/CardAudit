@@ -1,4 +1,4 @@
-# CardSeller · Windows 批量挂单
+# SteamCardAutoSeller · Steam 卡牌自动出售工具
 
 **使用前请注意**　[Steam 订户协议第 4 节](https://store.steampowered.com/subscriber_agreement/#4)禁止使用脚本自动与服务交互，Valve 可限制或终止账号。预览也会点击库存页面。只需核价时可以使用独立的 CardAudit 离线工具。实际提交的挂单可能立即成交，无法保证撤回或按期卖出。
 
@@ -6,11 +6,13 @@
 
 ## 获取程序
 
-从 [Releases](https://github.com/Liang5757/CardAudit/releases) 下载包含 **CardSeller** 的 ZIP，解压后打开该文件夹，在地址栏输入 `powershell` 并按回车。也可以在源码的 `seller` 目录运行 `.\build.ps1`，再进入 `bin` 目录。构建使用 Windows 自带的 .NET Framework 4.x 编译器与 WPF 组件。
+从 [Releases](https://github.com/Liang5757/SteamCardAutoSeller/releases) 下载包含 **SteamCardAutoSeller** 的 ZIP，解压后打开该文件夹，在地址栏输入 `powershell` 并按回车。也可以在源码的 `seller` 目录运行 `.\build.ps1`，再进入 `bin` 目录。构建使用 Windows 自带的 .NET Framework 4.x 编译器与 WPF 组件。
 
 ```powershell
-.\CardSeller.exe --self-test
+.\SteamCardAutoSeller.exe --self-test
 ```
+
+旧版命令 `CardSeller.exe` 仍可使用，与新入口共用挂单日志和运行锁。
 
 ## 操作顺序
 
@@ -19,13 +21,13 @@
 3. 执行预览，检查第一张卡的名称、最低挂价及月线高点。首次使用时如未选择月线，在出售窗中手动切换到“月”后关闭弹窗，再运行预览。预览打开第一张卡的出售窗后停止，**手动关闭弹窗**再开始下一步。
 
 ```powershell
-.\CardSeller.exe --preview
+.\SteamCardAutoSeller.exe --preview
 ```
 
 4. 以下示例最多提交一张。在终端核对账号、风险和订户协议。只有输入匹配数量的确认文字后，程序才会修改价格、勾选同意协议并提交。改成 `--sell 10` 表示本次最多十张，对应的确认文字为 `SELL 10`。不传参数只预览。
 
 ```powershell
-.\CardSeller.exe --sell 1
+.\SteamCardAutoSeller.exe --sell 1
 ```
 
 5. 如 Steam 要求手机确认，在手机上逐项核对并处理。按 Ctrl+C 可以停止后续操作，已经发出的请求仍可能生效。请到社区市场核对实际挂单与成交。

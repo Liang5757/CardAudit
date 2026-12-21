@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- 项目与自动出售程序更名为 SteamCardAutoSeller。保留旧命令 `CardSeller.exe`、历史挂单日志路径及离线工具 `CardAudit.exe`。
+
 ## 1.1.0
 
 - 新增独立 Windows x64 程序 CardSeller，支持单张预览、限量批量挂单、月线读图估价和本地防重复日志。

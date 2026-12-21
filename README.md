@@ -1,20 +1,20 @@
-# CardAudit
+# SteamCardAutoSeller · Steam 卡牌自动出售工具
 
-[English](README.en.md) · [下载 Windows x64 版](https://github.com/Liang5757/CardAudit/releases/latest) · [数据格式](docs/formats.md) · [参与开发](CONTRIBUTING.md) · [MIT](LICENSE)
+[English](README.en.md) · [下载 Windows x64 版](https://github.com/Liang5757/SteamCardAutoSeller/releases/latest) · [数据格式](docs/formats.md) · [参与开发](CONTRIBUTING.md) · [MIT](LICENSE)
 
-仓库包含两个独立的命令行程序。要自动挂单，请使用 **[CardSeller.exe](seller/README.md)**。要离线估价和对账，请使用 **CardAudit.exe**。
+要自动挂单，请使用 **[SteamCardAutoSeller.exe](seller/README.md)**。要离线估价和对账，请使用 **CardAudit.exe**。旧命令 `CardSeller.exe` 仍可使用，两个入口共用同一份挂单日志。
 
 ## Windows 批量出售
 
 **账号风险**　[Steam 订户协议第 4 节](https://store.steampowered.com/subscriber_agreement/#4)禁止脚本自动交互，账号可能被限制或终止。实际提交后可能立即成交。请先阅读[使用说明与限制](seller/README.md)。
 
-CardSeller 通过 Windows UI Automation 操作已登录的简体中文 Chrome 库存页，要求人民币钱包及兼容的月线布局。它会选择卡牌、估算月线高点、填写价格、核对并提交挂单。需要手机确认时由用户处理。无需 CUA。
+SteamCardAutoSeller 通过 Windows UI Automation 操作已登录的简体中文 Chrome 库存页，要求人民币钱包及兼容的月线布局。它会选择卡牌、估算月线高点、填写价格、核对并提交挂单。需要手机确认时由用户处理。无需 CUA。
 
 ```powershell
-.\CardSeller.exe --self-test
-.\CardSeller.exe --preview
+.\SteamCardAutoSeller.exe --self-test
+.\SteamCardAutoSeller.exe --preview
 # 关闭预览弹窗后，以下命令会要求在终端确认，最多提交一张
-.\CardSeller.exe --sell 1
+.\SteamCardAutoSeller.exe --sell 1
 ```
 
 ## 跨平台离线估价与对账
@@ -28,7 +28,7 @@ CardAudit 只需要 UTF-8 表格，运行时无需 Steam 登录、浏览器、CU
 
 ### 两分钟跑通
 
-Windows x64 用户可从 [Releases](https://github.com/Liang5757/CardAudit/releases/latest) 下载并解压 ZIP。进入解压目录，在 PowerShell 中运行以下命令。内含 .NET 运行时，程序没有代码签名。
+Windows x64 用户可从 [Releases](https://github.com/Liang5757/SteamCardAutoSeller/releases/latest) 下载并解压 ZIP。进入解压目录，在 PowerShell 中运行以下命令。内含 .NET 运行时，程序没有代码签名。
 
 ```powershell
 .\CardAudit.exe plan 2026-03-31 examples/history.csv
@@ -38,8 +38,8 @@ Windows x64 用户可从 [Releases](https://github.com/Liang5757/CardAudit/relea
 在 Linux、macOS 或 Windows 上从源码运行需要 .NET 8 SDK。
 
 ```sh
-git clone https://github.com/Liang5757/CardAudit.git
-cd CardAudit
+git clone https://github.com/Liang5757/SteamCardAutoSeller.git
+cd SteamCardAutoSeller
 dotnet run --project src -- plan 2026-03-31 examples/history.csv
 dotnet run --project src -- audit examples/demo.tsv --json
 dotnet run --project tests -c Release
@@ -66,4 +66,4 @@ dotnet run --project tests -c Release
 
 ## 项目范围
 
-CardAudit 读取使用者提供的表格，CardSeller 读取并操作 Chrome 页面。两个程序均不处理手机验证。项目与 Valve 无隶属关系。
+CardAudit 读取使用者提供的表格，SteamCardAutoSeller 读取并操作 Chrome 页面。两个程序均不处理手机验证。项目与 Valve 无隶属关系。

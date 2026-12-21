@@ -9,8 +9,9 @@ $sources = 'Program','ChromeWindow','ChartReader','ListingFlow','OrderLog','Self
 }
 $bin = Join-Path $PSScriptRoot 'bin'
 New-Item -ItemType Directory -Path $bin -Force | Out-Null
-$exe = Join-Path $bin 'CardSeller.exe'
+$exe = Join-Path $bin 'SteamCardAutoSeller.exe'
 & $compiler /nologo /codepage:65001 /warnaserror+ /optimize+ /target:exe /platform:x64 "/out:$exe" @references @sources
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
 & $exe --self-test
 if ($LASTEXITCODE -ne 0) { throw 'Seller checks failed' }
+Copy-Item -LiteralPath $exe -Destination (Join-Path $bin 'CardSeller.exe')

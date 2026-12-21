@@ -17,7 +17,7 @@ internal static partial class Sales
         if (args.Length == 2 && args[0] == "--sell" &&
             int.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out n) && n > 0)
             return n;
-        throw new ArgumentException("用法：CardSeller.exe --preview | --sell 数量 | --self-test");
+        throw new ArgumentException("用法：SteamCardAutoSeller.exe --preview | --sell 数量 | --self-test");
     }
 
     static bool Confirm(int count)
@@ -39,7 +39,7 @@ internal static partial class Sales
             if (args.Length == 1 && args[0] == "--self-test") return SelfTest();
             if (args.Length == 1 && args[0] == "--help")
             {
-                Console.WriteLine("CardSeller.exe --preview | --sell 数量 | --self-test");
+                Console.WriteLine("SteamCardAutoSeller.exe --preview | --sell 数量 | --self-test");
                 return 0;
             }
             int count = Limit(args);
